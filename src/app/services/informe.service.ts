@@ -25,6 +25,11 @@ export type { FiltrosInforme } from './informe-html.service';
 @Injectable({ providedIn: 'root' })
 export class InformeService {
 
+  // Aquí la inyección de dependencias va en el constructor siguiendo el enunciado, 
+  // pero en vez de parámetros en el constructor se puede usar inject() 
+  // (como en home.page.ts); esto sería equivalente:
+  // private http = inject(HttpClient);
+  // private informeHtmlService = inject(InformeHtmlService);
   constructor(
     private http: HttpClient,
     private informeHtmlService: InformeHtmlService
@@ -46,11 +51,11 @@ export class InformeService {
     // quede mezclado con el marcado y el CSS del informe.
     const html = this.informeHtmlService.construirHTML(restaurantes, imagenesGraficos, filtros);
 
-    // TODO - Enviar el HTML mediante POST a su api correspondiente y solicitar responseType blob.
+    // DONE - Enviar el HTML mediante POST a su api correspondiente y solicitar responseType blob.
     // El servidor recibe el HTML dentro de JSON, ejecuta Puppeteer y devuelve
     // una respuesta cuyo cuerpo son los bytes del PDF.
     const blob = await firstValueFrom(
-      this.http.post(``, { html }, { responseType: 'blob' })
+      this.http.post(`${environment.informesApiUrl}/api/informe`, { html }, { responseType: 'blob' })
     );
 
     // TODO DONE- Descargar el Blob recibido con un nombre de archivo identificable.
@@ -64,7 +69,7 @@ export class InformeService {
   // de nuevo a ningún sitio. La URL se revoca después del clic, cuando el
   // navegador ya ha leído el contenido.
   private descargarBlob(blob: Blob, nombreArchivo: string): void {
-    // TODO - Crear una URL temporal, añadir un enlace al DOM, iniciar la descarga
+    // TODO DONE - Crear una URL temporal, añadir un enlace al DOM, iniciar la descarga
     // y revocar la URL después de que el navegador la haya utilizado.
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');

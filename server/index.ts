@@ -38,16 +38,17 @@ app.use(cors());
 // argumentos permiten usar Puppeteer en entornos donde no existe sandbox, como
 // algunos contenedores o servidores de despliegue.
 const browserPromise = puppeteer.launch({
-  // TODO DONE - Configurar Puppeteer para iniciar Chromium sin interfaz y con los
+  // DONE - Configurar Puppeteer para iniciar Chromium sin interfaz y con los
   // argumentos necesarios para el entorno de ejecución.
   headless: true,
+  args: ['--no-sandbox', '--disable-setuid-sandbox'],
 });
 
 // Recibe el documento HTML enviado por la aplicación y responde con un PDF.
 // Los genéricos de `Request` indican a TypeScript que el cuerpo tiene la forma
 // de `InformeRequestBody`; así `req.body.html` queda tipado como opcional.
-// TODO - Añadir ruta de la api
-app.post('', async (req: Request<unknown, unknown, InformeRequestBody>, res: Response) => {
+// DONE - Añadir ruta de la api
+app.post('/api/informe', async (req: Request<unknown, unknown, InformeRequestBody>, res: Response) => {
   
   //Es equivalante a -> const html = req.body.html
   const { html } = req.body;
@@ -87,24 +88,30 @@ app.post('', async (req: Request<unknown, unknown, InformeRequestBody>, res: Res
     // y la impresión de fondos forman parte de la presentación final, no del
     // HTML que llega desde la aplicación.
     const pdfData = await page.pdf({
-      // TODO - Configurar formato A4, fondos, márgenes, cabecera, pie y
+      // DONE - Configurar formato A4, fondos, márgenes, cabecera, pie y
       // numeración de páginas para el documento final.
       format: 'A4',
       printBackground: true,
-      //TODO - Añadir displayHeaderFooter: true
-      
+      // DONE - Añadir displayHeaderFooter: true
+      displayHeaderFooter: true,
       //TODO - Podéis modificar y probar con diferentes márgenes 
       margin: { top: '28mm', bottom: '22mm', left: '12mm', right: '12mm' },
       // Los márgenes superior e inferior reservan espacio para estas plantillas
       // de impresión, que Chromium repite automáticamente en cada página. No
       // heredan el CSS del HTML principal, por eso los estilos son inline.
       // `displayHeaderFooter` debe ser `true` para que se muestren.
-      // TODO - Crear DIV's con style's para añadir un título y un footer
+      // DONE - Crear DIV's con style's para añadir un título y un footer
       headerTemplate: `
-        
+        <div style="width: 100%; font-size: 9px; color: #555; padding: 0 12mm; display: flex; justify-content: space-between;">
+          <span>Guía de Restaurantes de Euskadi</span>
+          <span>Informe PDF</span>
+        </div>
       `,
       footerTemplate: `
-        
+        <div style="width: 100%; font-size: 9px; color: #555; padding: 0 12mm; display: flex; justify-content: space-between;">
+          <span>Informe generado automáticamente</span>
+          <span>Página <span class="pageNumber"></span> de <span class="totalPages"></span></span>
+        </div>
       `,
     });
 
